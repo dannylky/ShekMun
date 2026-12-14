@@ -50,12 +50,13 @@
   .content {
     flex: 1; min-width: 0; display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 16px; align-items: start;
+    gap: 16px; align-items: stretch;
   }
 
   .panel {
     background: var(--panel); border-radius: 8px; padding: 12px 14px;
     border-left: 4px solid var(--accent);
+    display: flex; flex-direction: column;
   }
   .panel h2 {
     font-size: 14px; margin: 0 0 10px; display: flex; align-items: baseline;
@@ -96,8 +97,8 @@
   .empty { color: var(--muted); font-size: 12px; padding: 8px 2px; text-align: center; }
 
   .controls {
-    display: flex; justify-content: flex-start; align-items: center; gap: 8px; margin-top: 10px;
-    padding-top: 8px; border-top: 1px dashed #3a3b4d; flex-wrap: wrap;
+    display: flex; justify-content: flex-start; align-items: center; gap: 8px; margin-top: auto;
+    padding-top: 10px; border-top: 1px dashed #3a3b4d; flex-wrap: wrap;
   }
   .ctrl-btn, .ctrl-link {
     background: var(--panel2); color: var(--text); border: 1px solid var(--panel2);
@@ -159,7 +160,7 @@
 <a href="user-admin.html" style="display:none">User admin</a>
 </nav>
 <h1>Shek Mun Classrooms</h1>
-<div id="meta">Select a room on the left: PTZ live screen + controls, AVoIP snapshots + controls. PTZ refresh ~1s, AVoIP refresh 5s. v1.9.32</div>
+<div id="meta">Select a room on the left: PTZ live screen + controls, AVoIP snapshots + controls. PTZ refresh ~1s, AVoIP refresh 5s. v1.9.33</div>
 
 <div class="shell">
   <aside class="side" id="roomMenu"><div class="label">Rooms</div></aside>

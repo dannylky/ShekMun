@@ -2,6 +2,11 @@
 
 All notable changes to the Shek Mun monitoring system. Newest first.
 
+## [1.9.33] - 2026-12-14
+- Classrooms page: the side-by-side PTZ and AVoIP panels now stretch
+  to the same height, with each panel's control buttons anchored to
+  the bottom of the panel.
+
 ## [1.9.32] - 2026-12-14
 - Classrooms page: PTZ and AVoIP sections now sit side by side
   (stacking again below 1100px width); AVoIP snapshot cells share
