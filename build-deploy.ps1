@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Builds the Shek Mun Monitor deployment package (EXEs + web pages +
     config + SOP docs) and zips it.
@@ -25,7 +25,7 @@
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $MyInvocation.MyCommand.Path
 $mon = Join-Path $repo 'monitoring'
-$version = '1.9.29'
+$version = '1.9.34'
 $pkgName = "ShekMun-Monitor-v$version"
 $pkgRoot = Join-Path $repo 'deploy'
 $pkgDir = Join-Path $pkgRoot $pkgName
@@ -70,7 +70,7 @@ $files = @(
     'monitor.exe', 'serve-dashboard.exe', 'monitor-control.exe', 'temp-monitor.exe',
     'cam-default.ps1',
     'dashboard_shekmun.html', 'dashboard.html', 'creds.html', 'ptc.html',
-    'avoip.html', 'dashboard_PTZ.html', 'ops-guide.html', 'case-followup.html', 'enhancement.html', 'spare-equipment.html', 'enhancements.txt', 'known-issues.txt', 'ops-guide-content.html', 'spare-equipment.json', 'user-admin.html', 'access-log.html', 'users.json', 'click-log.js', 'suspended.js',
+    'avoip.html', 'classrooms.html', 'dashboard_PTZ.html', 'ops-guide.html', 'case-followup.html', 'enhancement.html', 'spare-equipment.html', 'enhancements.txt', 'known-issues.txt', 'ops-guide-content.html', 'spare-equipment.json', 'user-admin.html', 'access-log.html', 'users.json', 'click-log.js', 'suspended.js',
     'config.json', 'devices.json', 'creds.json.example'
 )
 foreach ($f in $files) { Copy-Item (Join-Path $mon $f) (Join-Path $pkgDir "monitoring\$f") }
@@ -109,7 +109,7 @@ WHAT THIS IS
   Continuous monitoring of the Shek Mun AV network (287 devices, 9 rooms)
   plus Kramer KDS unit temperatures (44 units incl. AVoIP manager and
   Audio-DEC decoders) and a web dashboard with Main / Dashboard / PTZ /
-  AVoIP / Passwords tabs.
+  AVoIP / Classrooms / Passwords tabs.
 
 SETUP (one time, 2 minutes)
   1. Copy this whole folder to the target PC (any location).
