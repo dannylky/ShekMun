@@ -2,6 +2,14 @@
 
 All notable changes to the Shek Mun monitoring system. Newest first.
 
+## [1.9.30] - 2026-12-14
+- New Classrooms tab: left room menu (SM01-SM08); the selected room
+  shows a PTZ live screen with full controls (Cam1/Cam2 UI links,
+  Cam default reset, Control/Crtl-1/Crtl-2, Extron) and AVoIP
+  snapshots with Source:PC / Source:Laptop / Reset all decoders
+  buttons (confirmation dialog, same as AVoIP page). Access follows
+  the PTZ rule: free on localhost, Super Admin only when remote.
+
 ## [1.9.29] - 2026-11-09
 - PTZ access refined: the PTZ tab and page are available by default on
   localhost (trusted, no login). Remote access still requires a Super

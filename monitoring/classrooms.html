@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shek Mun AV Monitoring - Classrooms</title>
+<style>
+  :root {
+    --bg: #1e1e2e; --panel: #313244; --panel2: #45475a;
+    --text: #cdd6f4; --muted: #a6adc8; --accent: #89b4fa;
+    --ok: #a6e3a1; --fail: #f38ba8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    margin: 0; padding: 16px;
+  }
+  nav.tabs {
+    display: flex; gap: 6px; background: var(--panel);
+    border-radius: 8px 8px 0 0; padding: 8px 12px 0; margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  nav.tabs a {
+    color: var(--muted); text-decoration: none; font-size: 14px; font-weight: bold;
+    padding: 7px 18px; border-radius: 8px 8px 0 0;
+  }
+  nav.tabs a:hover { color: var(--text); background: var(--panel2); }
+  nav.tabs a.active { color: #11111b; background: var(--accent); }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  #meta { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+
+  .shell { display: flex; gap: 16px; align-items: flex-start; }
+  .side {
+    width: 170px; flex: 0 0 170px; background: var(--panel);
+    border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    position: sticky; top: 16px;
+  }
+  .side .label {
+    font-size: 11px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 1px; padding: 2px 6px 6px;
+  }
+  .room-btn {
+    background: var(--panel2); color: var(--text); border: 1px solid transparent;
+    border-radius: 6px; padding: 9px 12px; font-size: 14px; font-weight: bold;
+    cursor: pointer; text-align: left; transition: all 0.15s ease;
+  }
+  .room-btn:hover { filter: brightness(1.2); }
+  .room-btn.active { background: var(--accent); color: #11111b; }
+  .content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+
+  .panel {
+    background: var(--panel); border-radius: 8px; padding: 12px 14px;
+    border-left: 4px solid var(--accent);
+  }
+  .panel h2 {
+    font-size: 14px; margin: 0 0 10px; display: flex; align-items: baseline;
+    justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .panel h2 .sub { font-size: 11px; color: var(--muted); font-weight: normal; }
+  .feedwrap {
+    position: relative; background: #11111b; border-radius: 6px; overflow: hidden;
+    aspect-ratio: 16/9; max-height: 420px; display: flex; align-items: center; justify-content: center;
+  }
+  .feedwrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .feedwrap .fb { display: none; color: var(--muted); font-size: 12px; }
+  .feedwrap.err img { display: none; }
+  .feedwrap.err .fb { display: block; }
+
+  .rowhead {
+    text-align: center; font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin: 6px 0 4px;
+  }
+  .row { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .cell {
+    position: relative; border-radius: 6px; overflow: hidden;
+    background: var(--panel2); aspect-ratio: 16/9;
+    flex: 1 1 160px; max-width: 240px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cell img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .cell .cap {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.65); color: #fff; font-size: 10px;
+    padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-align: center;
+  }
+  .cell .fb { display: none; color: var(--muted); font-size: 11px; text-align: center; padding: 4px; }
+  .cell.err img { display: none; }
+  .cell.err .fb { display: block; }
+  .empty { color: var(--muted); font-size: 12px; padding: 8px 2px; text-align: center; }
+
+  .controls {
+    display: flex; justify-content: flex-start; align-items: center; gap: 8px; margin-top: 10px;
+    padding-top: 8px; border-top: 1px dashed #3a3b4d; flex-wrap: wrap;
+  }
+  .ctrl-btn, .ctrl-link {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--panel2);
+    border-radius: 6px; padding: 5px 14px; font-size: 12px; font-weight: bold; cursor: pointer;
+    transition: all 0.15s ease; text-decoration: none; display: inline-block;
+  }
+  .ctrl-btn:hover, .ctrl-link:hover { filter: brightness(1.2); }
+  .ctrl-btn.ok { background: #2a3d2a; border-color: var(--ok); color: var(--ok); }
+  .ctrl-btn.err { background: #3a1d24; border-color: var(--fail); color: var(--fail); }
+  .ctrl-btn:disabled { cursor: default; opacity: 0.8; }
+  @media (max-width: 800px) {
+    .shell { flex-direction: column; }
+    .side { width: 100%; flex: 0 0 auto; flex-direction: row; flex-wrap: wrap; position: static; }
+    .side .label { width: 100%; }
+  }
+
+  .gate {
+    display: none; position: fixed; inset: 0; z-index: 999;
+    background: var(--bg); align-items: center; justify-content: center;
+    flex-direction: column; gap: 12px;
+  }
+  .gate .card {
+    background: var(--panel); border-radius: 10px; padding: 24px 28px;
+    border-left: 4px solid var(--accent); text-align: center;
+  }
+  .gate h2 { margin: 0 0 14px; font-size: 16px; }
+  .gate input {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--panel2);
+    border-radius: 6px; padding: 8px 12px; font-size: 14px; width: 200px; text-align: center;
+    margin-bottom: 8px;
+  }
+  .gate button {
+    background: var(--accent); color: #11111b; border: none; border-radius: 6px;
+    padding: 8px 20px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 12px;
+  }
+  .gate .err { color: var(--fail); font-size: 12px; margin-top: 8px; min-height: 16px; }
+  .gate .hint { color: var(--muted); font-size: 11px; margin-top: 10px; }
+  .gate .chglink { margin-top: 8px; font-size: 12px; }
+  .gate .chglink a { color: var(--accent); text-decoration: none; }
+  .gate .chglink a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<nav class="tabs">
+  <a href="dashboard_shekmun.html">Main</a>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="ptc.html" style="display:none">PTZ</a>
+  <a href="avoip.html">AVoIP</a>
+  <a href="classrooms.html" class="active" style="display:none">Classrooms</a>
+  <a href="ops-guide.html">Operation Guide</a>
+  <a href="case-followup.html">Case Follow Up</a>
+  <a href="spare-equipment.html">Spare equipment</a>
+  <a href="enhancement.html">Enhancements/Known issues</a>
+  <a href="creds.html">Passwords</a>
+    <a href="access-log.html" style="display:none">Access log</a>
+<a href="user-admin.html" style="display:none">User admin</a>
+</nav>
+<h1>Shek Mun Classrooms</h1>
+<div id="meta">Select a room on the left: PTZ live screen + controls, AVoIP snapshots + controls. PTZ refresh ~1s, AVoIP refresh 5s. v1.9.30</div>
+
+<div class="shell">
+  <aside class="side" id="roomMenu"><div class="label">Rooms</div></aside>
+  <main class="content" id="roomContent"></main>
+</div>
+
+<div class="gate" id="gate">
+  <div class="card">
+    <h2 id="gateTitle">Restricted - please sign in</h2>
+    <input type="text" id="gateUser" placeholder="Login name" autocomplete="username">
+    <input type="password" id="gatePw" placeholder="Password" autocomplete="current-password">
+    <input type="password" id="gateNewPw" placeholder="New password" autocomplete="new-password" style="display:none">
+    <input type="password" id="gateNewPw2" placeholder="Confirm new password" autocomplete="new-password" style="display:none">
+    <div><button id="gateBtn">Sign in</button> <button id="gateBack" style="background:var(--panel2);color:var(--text);">Back</button></div>
+    <div class="err" id="gateErr"></div>
+    <div class="hint" id="gateHint">Remote access: Super Admin group only</div>
+    <div class="chglink"><a href="#" id="gateChgLink">Change password</a></div>
+  </div>
+</div>
+
+<script src="click-log.js"></script>
+<script>
+// ---- room data ----
+// PTZ feed / camera links / control pages copied from dashboard_PTZ.html,
+// AVoIP layouts and room control buttons copied from avoip.html.
+const ROOMS = [
+  { id: 'SM01', avoip: 'SM-11-01', feed: 'http://172.18.22.101/snapshot/snapshot',
+    ptz: [
+      { name: 'Cam1', url: 'http://172.18.22.81', defUrl: 'http://172.18.2.51:8000/api/location/1/2/4/press' },
+      { name: 'Cam2', url: 'http://172.18.22.91', defUrl: 'http://172.18.2.51:8000/api/location/2/0/4/press' }
+    ],
+    controlUrls: [
+      { name: 'Crtl-1', url: 'http://172.18.2.51:8000/tablet?max_col=4&max_row=2&min_col=0&pages=1' },
+      { name: 'Crtl-2', url: 'http://172.18.2.51:8000/tablet?max_col=4&max_row=2&min_col=0&pages=2' },
+      { name: 'Extron', url: 'https://172.18.2.31/web/vtlp/cbf5520f-024a-4f50-8c93-69e3cb1e90eb/index.html#!/main' }
+    ] },
+  { id: 'SM02', avoip: 'SM-11-02', feed: 'http://172.18.22.102/snapshot/snapshot',
+    ptz: [
+      { name: 'Cam1', url: 'http://172.18.22.82', defUrl: 'http://172.18.2.52:8000/api/location/1/0/4/press' }
+    ],
+    controlUrls: [
+      { name: 'Control', url: 'http://172.18.2.52:8000/tablet?max_col=4&max_row=2&min_col=0&pages=1' },
+      { name: 'Extron', url: 'https://172.18.2.32/web/vtlp/cbf5520f-024a-4f50-8c93-69e3cb1e90eb/index.html#!/main' }
+    ] },
+  { id: 'SM03', avoip: 'SM-11-03', feed: 'http://172.18.22.103/snapshot/snapshot',
+    ptz: [
+      { name: 'Cam1', url: 'http://172.18.22.83', defUrl: 'http://172.18.2.53:8000/api/location/1/0/4/press' },
+      { name: 'Cam2', url: 'http://172.18.22.93' }
+    ],
+    controlUrls: [
+      { name: 'Control 1', url: 'http://172.18.2.53:8000/tablet?max_col=4&max_row=2&min_col=0&pages=1' },
+      { name: 'Control 2', url: 'http://172.18.2.53:8000/tablet?max_col=4&max_row=2&min_col=0&pages=2' },
+      { name: 'Extron', url: 'https://172.18.2.33/web/vtlp/cbf5520f-024a-4f50-8c93-69e3cb1e90eb/index.html#!/main' }
+    ] },
+  { id: 'SM04', avoip: 'SM-11-04', feed: 'http://172.18.22.104/snapshot/snapshot',
+    ptz: [
+      { name: 'Cam1', url: 'http://172.18.22.84', defUrl: 'http://172.18.2.54:8000/api/location/1/0/4/press' }
+    ],
+    controlUrls: [
+      { name: 'Control', url: 'http://172.18.2.54:8000/tablet?max_col=4&max_row=2&min_col=0&pages=1' },
+      { name: 'Extron', url: 'https://172.18.2.34/web/vtlp/cbf5520f-024a-4f50-8c93-69e3cb1e90eb/index.html#!/main' }
+    ] },
+  { id: 'SM05', avoip: 'SM-11-05', feed: 'http://172.18.22.105/snapshot/snapshot',
+    ptz: [
+      { name: 'Cam1', url: 'http://172.18.22.85', defUrl: 'http://172.18.2.55:8000/api/location/1/0/4/press' },
+      { name: 'Cam2', url: 'http://172.18.22.95' }
+    ],
+    controlUrls: [
+      { name: 'Control 1', url: 'http://172.18.2.55:8000/tablet?max_col=4&max_row=2&min_col=0&pages=1' },
+      { name: 'Control 2', url: 'http://172.18.2.55:8000/tablet?max_col=4&max_row=2&min_col=0&pages=2' },
+      { name: 'Extron', url: 'https://172.18.2.35/web/vtlp/cbf5520f-024a-4f50-8c93-69e3cb1e90eb/index.html#!/main' }
+    ] },
+  { id: 'SM06', avoip: 'SM-11-06', feed: 'http://172.18.22.106/snapshot/snapshot',
+    ptz: [
+      { name: 'Cam1', url: 'http://172.18.22.86', defUrl: 'http://172.18.2.56:8000/api/location/1/0/4/press' }
+    ],
+    controlUrls: [
+      { name: 'Control', url: 'http://172.18.2.56:8000/tablet?max_col=4&max_row=2&min_col=0&pages=1' },
+      { name: 'Extron', url: 'https://172.18.2.36/web/vtlp/cbf5520f-024a-4f50-8c93-69e3cb1e90eb/index.html#!/main' }
+    ] },
+  { id: 'SM07', avoip: 'SM-11-07', feed: 'http://172.18.22.107/snapshot/snapshot',
+    ptz: [
+      { name: 'Cam1', url: 'http://172.18.22.87', defUrl: 'http://172.18.2.57:8000/api/location/1/0/4/press' }
+    ],
+    controlUrls: [
+      { name: 'Control', url: 'http://172.18.2.57:8000/tablet?max_col=4&max_row=2&min_col=0&pages=1' },
+      { name: 'Extron', url: 'https://172.18.2.37/web/vtlp/cbf5520f-024a-4f50-8c93-69e3cb1e90eb/index.html#!/main' }
+    ] },
+  { id: 'SM08', avoip: 'SM-11-08', feed: 'http://172.18.22.108/snapshot/snapshot',
+    ptz: [
+      { name: 'Cam1', url: 'http://172.18.22.88', defUrl: 'http://172.18.2.58:8000/api/location/1/0/4/press' }
+    ],
+    controlUrls: [
+      { name: 'Control', url: 'http://172.18.2.58:8000/tablet?max_col=4&max_row=2&min_col=0&pages=1' },
+      { name: 'Extron', url: 'https://172.18.2.38/web/vtlp/cbf5520f-024a-4f50-8c93-69e3cb1e90eb/index.html#!/main' }
+    ] }
+];
+
+// Per-room AVoIP layout: rows with a legend; items are snapshots from the AVoIP manager.
+const LAYOUTS = {
+  'SM-11-01': [
+    { legend: 'Output', items: [
+      { cap: '11-01-TV1-DEC7',   url: 'https://172.18.22.5/snap/001D560D3811' },
+      { cap: '11-01-TV2-DEC7',   url: 'https://172.18.22.5/snap/001D560D391A' },
+      { cap: '11-01-TV3-DEC7',   url: 'https://172.18.22.5/snap/001D560D394F' },
+      { cap: '11-01-TV4-DEC7',   url: 'https://172.18.22.5/snap/001D560D3951' }
+    ]},
+    { legend: 'Input', items: [
+      { cap: '11-01-PC-EN7',     url: 'https://172.18.22.5/snap/001D560DFCA5' },
+      { cap: '11-01-Laptop-EN7', url: 'https://172.18.22.5/snap/001D560DFCD5' }
+    ]}
+  ],
+  'SM-11-02': [
+    { legend: 'Output', items: [
+      { cap: '11-02-TV1-DEC7',   url: 'https://172.18.22.5/snap/001D560D3861' },
+      { cap: '11-02-TV2-DEC7',   url: 'https://172.18.22.5/snap/001D560DFC6B' }
+    ]},
+    { legend: 'Input', items: [
+      { cap: '11-02-PC-EN7',     url: 'https://172.18.22.5/snap/001D560DFCA6' },
+      { cap: '11-02-Laptop-EN7', url: 'https://172.18.22.5/snap/001D560DFCDD' }
+    ]}
+  ],
+  'SM-11-03': [
+    { legend: 'Output', items: [
+      { cap: '11-03-TV1-DEC7',   url: 'https://172.18.22.5/snap/001D560D3866' }
+    ]},
+    { legend: 'Input', items: [
+      { cap: '11-03-PC-EN7',     url: 'https://172.18.22.5/snap/001D560DFCBB' },
+      { cap: '11-03-Laptop-EN7', url: 'https://172.18.22.5/snap/001D560DFCE0' }
+    ]}
+  ],
+  'SM-11-04': [
+    { legend: 'Output', items: [
+      { cap: '11-04-TV1-DEC7',   url: 'https://172.18.22.5/snap/001D560D3870' }
+    ]},
+    { legend: 'Input', items: [
+      { cap: '11-04-PC-EN7',     url: 'https://172.18.22.5/snap/001D560DFCBE' },
+      { cap: '11-04-Laptop-EN7', url: 'https://172.18.22.5/snap/001D560DFCE6' }
+    ]}
+  ],
+  'SM-11-05': [
+    { legend: 'Output', items: [
+      { cap: '11-05-TV1-DEC7',   url: 'https://172.18.22.5/snap/001D560D3871' }
+    ]},
+    { legend: 'Input', items: [
+      { cap: '11-05-PC-EN7',     url: 'https://172.18.22.5/snap/001D560DFCBF' },
+      { cap: '11-05-Laptop-EN7', url: 'https://172.18.22.5/snap/001D560DFCEA' }
+    ]}
+  ],
+  'SM-11-06': [
+    { legend: 'Output', items: [
+      { cap: '11-06-TV1-DEC7',   url: 'https://172.18.22.5/snap/001D560D387C' }
+    ]},
+    { legend: 'Input', items: [
+      { cap: '11-06-PC-EN7',     url: 'https://172.18.22.5/snap/001D560DFCC2' },
+      { cap: '11-06-Laptop-EN7', url: 'https://172.18.22.5/snap/001D560DFCEB' }
+    ]}
+  ],
+  'SM-11-07': [
+    { legend: 'Output', items: [
+      { cap: '11-07-TV1-DEC7',   url: 'https://172.18.22.5/snap/001D560D3888' },
+      { cap: '11-07-TV2-DEC7',   url: 'https://172.18.22.5/snap/001D560D394C' }
+    ]},
+    { legend: 'Input', items: [
+      { cap: '11-07-PC-EN7',     url: 'https://172.18.22.5/snap/001D560DFCC6' },
+      { cap: '11-07-Laptop-EN7', url: 'https://172.18.22.5/snap/001D560DFCF4' }
+    ]}
+  ],
+  'SM-11-08': [
+    { legend: 'Output', items: [
+      { cap: '11-08-TV1-DEC7',   url: 'https://172.18.22.5/snap/001D560D388D' },
+      { cap: '11-08-TV2-DEC7',   url: 'https://172.18.22.5/snap/001D560D394D' }
+    ]},
+    { legend: 'Input', items: [
+      { cap: '11-08-PC-EN7',     url: 'https://172.18.22.5/snap/001D560DFCC9' },
+      { cap: '11-08-Laptop-EN7', url: 'https://172.18.22.5/snap/001D560DFD01' }
+    ]}
+  ]
+};
+
+// Room control buttons (Companion location presets on the room AVProc).
+const ROOM_CONTROLS = {
+  'SM-11-01': [
+    { name: 'Source:PC', url: 'http://172.18.2.51:8000/api/location/3/1/3/press' },
+    { name: 'Source:Laptop', url: 'http://172.18.2.51:8000/api/location/3/2/3/press' },
+    { name: 'Reset all decoders', url: 'http://172.18.2.51:8000/api/location/3/0/3/press' }
+  ],
+  'SM-11-02': [
+    { name: 'Source:PC', url: 'http://172.18.2.52:8000/api/location/3/1/3/press' },
+    { name: 'Source:Laptop', url: 'http://172.18.2.52:8000/api/location/3/2/3/press' },
+    { name: 'Reset all decoders', url: 'http://172.18.2.52:8000/api/location/3/0/3/press' }
+  ],
+  'SM-11-03': [
+    { name: 'Source:PC', url: 'http://172.18.2.53:8000/api/location/3/1/3/press' },
+    { name: 'Source:Laptop', url: 'http://172.18.2.53:8000/api/location/3/2/3/press' },
+    { name: 'Reset all decoders', url: 'http://172.18.2.53:8000/api/location/3/0/3/press' }
+  ],
+  'SM-11-04': [
+    { name: 'Source:PC', url: 'http://172.18.2.54:8000/api/location/3/1/3/press' },
+    { name: 'Source:Laptop', url: 'http://172.18.2.54:8000/api/location/3/2/3/press' },
+    { name: 'Reset all decoders', url: 'http://172.18.2.54:8000/api/location/3/0/3/press' }
+  ],
+  'SM-11-05': [
+    { name: 'Source:PC', url: 'http://172.18.2.55:8000/api/location/3/1/3/press' },
+    { name: 'Source:Laptop', url: 'http://172.18.2.55:8000/api/location/3/2/3/press' },
+    { name: 'Reset all decoders', url: 'http://172.18.2.55:8000/api/location/3/0/3/press' }
+  ],
+  'SM-11-06': [
+    { name: 'Source:PC', url: 'http://172.18.2.56:8000/api/location/3/1/3/press' },
+    { name: 'Source:Laptop', url: 'http://172.18.2.56:8000/api/location/3/2/3/press' },
+    { name: 'Reset all decoders', url: 'http://172.18.2.56:8000/api/location/3/0/3/press' }
+  ],
+  'SM-11-07': [
+    { name: 'Source:PC', url: 'http://172.18.2.57:8000/api/location/3/1/3/press' },
+    { name: 'Source:Laptop', url: 'http://172.18.2.57:8000/api/location/3/2/3/press' },
+    { name: 'Reset all decoders', url: 'http://172.18.2.57:8000/api/location/3/0/3/press' }
+  ],
+  'SM-11-08': [
+    { name: 'Source:PC', url: 'http://172.18.2.58:8000/api/location/3/1/3/press' },
+    { name: 'Source:Laptop', url: 'http://172.18.2.58:8000/api/location/3/2/3/press' },
+    { name: 'Reset all decoders', url: 'http://172.18.2.58:8000/api/location/3/0/3/press' }
+  ]
+};
+
+const REFRESH_MS = 5000;   // AVoIP snapshot refresh
+const PTZ_MS = 1000;       // PTZ live snapshot refresh
+
+let selected = 'SM01';
+let ptzTimer = null;
+let tickTimer = null;
+let cells = [];            // {img, next} per AVoIP cell - staggered refresh
+
+// ---- left room menu ----
+(function buildMenu() {
+  const menu = document.getElementById('roomMenu');
+  ROOMS.forEach(function (r) {
+    const b = document.createElement('button');
+    b.className = 'room-btn' + (r.id === selected ? ' active' : '');
+    b.textContent = r.id;
+    b.dataset.room = r.id;
+    b.addEventListener('click', function () { selectRoom(r.id); });
+    menu.appendChild(b);
+  });
+})();
+
+function selectRoom(id) {
+  if (id === selected) return;
+  selected = id;
+  document.querySelectorAll('.room-btn').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.room === id);
+  });
+  renderRoom();
+}
+
+// ---- control actions ----
+// Confirm, then fire control press with brief visual feedback on the button.
+function pressControl(btn, url, room, action) {
+  var label = (room ? room + ' - ' : '') + (action || 'Send command');
+  if (!confirm(label + '\n\nSend this command to the room controller?')) return;
+  btn.disabled = true;
+  fetch(url, { method: 'POST' })
+    .then(function (r) { btn.className = 'ctrl-btn ' + (r.ok ? 'ok' : 'err'); })
+    .catch(function () { btn.className = 'ctrl-btn err'; })
+    .then(function () {
+      setTimeout(function () {
+        btn.className = 'ctrl-btn';
+        btn.disabled = false;
+      }, 900);
+    });
+}
+
+// Fire-and-forget Cam default reset with brief visual feedback.
+function pressCamDefault(btn, url) {
+  btn.disabled = true;
+  fetch(url, { method: 'POST' })
+    .then(function (r) { btn.className = 'ctrl-btn ' + (r.ok ? 'ok' : 'err'); })
+    .catch(function () { btn.className = 'ctrl-btn err'; })
+    .then(function () {
+      setTimeout(function () {
+        btn.className = 'ctrl-btn';
+        btn.disabled = false;
+      }, 900);
+    });
+}
+
+function openControl(url) {
+  window.open(url, '_blank', 'width=640,height=480');
+}
+
+// ---- room content ----
+function renderRoom() {
+  if (ptzTimer) { clearInterval(ptzTimer); ptzTimer = null; }
+  if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+  cells = [];
+
+  const room = ROOMS.find(function (r) { return r.id === selected; });
+  const $c = document.getElementById('roomContent');
+  $c.innerHTML = '';
+
+  // ---- PTZ panel: live screen + controls ----
+  const ptz = document.createElement('section');
+  ptz.className = 'panel';
+  ptz.innerHTML = '<h2>' + room.id + ' - PTZ <span class="sub">live snapshot, ~1s</span></h2>' +
+    '<div class="feedwrap" id="ptzWrap">' +
+    '<img id="ptzFeed" alt="' + room.id + ' PTZ live">' +
+    '<span class="fb">PTZ feed unavailable</span>' +
+    '</div>';
+
+  const ptzControls = document.createElement('div');
+  ptzControls.className = 'controls';
+  room.ptz.forEach(function (p) {
+    const a = document.createElement('a');
+    a.className = 'ctrl-link';
+    a.href = p.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = p.name;
+    a.title = 'Open PTZ camera UI (' + p.name + ')';
+    ptzControls.appendChild(a);
+    if (p.defUrl) {
+      const b = document.createElement('button');
+      b.className = 'ctrl-btn';
+      b.textContent = room.ptz.length > 1 ? 'Cam default (' + p.name + ')' : 'Cam default';
+      b.addEventListener('click', function () { pressCamDefault(b, p.defUrl); });
+      ptzControls.appendChild(b);
+    }
+  });
+  room.controlUrls.forEach(function (c) {
+    const b = document.createElement('button');
+    b.className = 'ctrl-btn';
+    b.textContent = c.name;
+    b.title = 'Open ' + c.name + ' control page';
+    b.addEventListener('click', function () { openControl(c.url); });
+    ptzControls.appendChild(b);
+  });
+  ptz.appendChild(ptzControls);
+  $c.appendChild(ptz);
+
+  // PTZ feed polling (preload to avoid flicker)
+  const feed = document.getElementById('ptzFeed');
+  const wrap = document.getElementById('ptzWrap');
+  const feedUrl = room.feed;
+  function loadFrame() {
+    const tmp = new Image();
+    tmp.onload = function () { feed.src = this.src; wrap.classList.remove('err'); tmp.onload = null; tmp.onerror = null; };
+    tmp.onerror = function () { wrap.classList.add('err'); tmp.onload = null; tmp.onerror = null; };
+    tmp.src = feedUrl + '?_t=' + Date.now();
+  }
+  loadFrame();
+  ptzTimer = setInterval(loadFrame, PTZ_MS);
+
+  // ---- AVoIP panel: snapshots + controls ----
+  const av = document.createElement('section');
+  av.className = 'panel';
+  av.innerHTML = '<h2>' + room.id + ' - AVoIP <span class="sub">' + room.avoip + ' snapshots, 5s</span></h2>';
+
+  const layout = LAYOUTS[room.avoip];
+  if (layout) {
+    layout.forEach(function (group) {
+      const rh = document.createElement('div');
+      rh.className = 'rowhead';
+      rh.textContent = group.legend;
+      av.appendChild(rh);
+      const row = document.createElement('div');
+      row.className = 'row';
+      group.items.forEach(function (snap) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        if (snap.url) {
+          cell.innerHTML = '<img data-src="' + snap.url + '" alt="' + snap.cap + '" onerror="this.parentElement.classList.add(\'err\')">' +
+            '<span class="cap">' + snap.cap + '</span>' +
+            '<span class="fb">' + snap.cap + ' unavailable</span>';
+        } else {
+          cell.innerHTML = '<span style="color:var(--muted);font-size:11px;text-align:center;padding:4px;">' + snap.cap + '<br>(URL missing)</span>';
+        }
+        row.appendChild(cell);
+      });
+      av.appendChild(row);
+    });
+  } else {
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = 'No AVoIP snapshot layout configured for this room.';
+    av.appendChild(e);
+  }
+
+  const controls = ROOM_CONTROLS[room.avoip];
+  if (controls) {
+    const cr = document.createElement('div');
+    cr.className = 'controls';
+    controls.forEach(function (c) {
+      const b = document.createElement('button');
+      b.className = 'ctrl-btn';
+      b.textContent = c.name;
+      b.addEventListener('click', function () { pressControl(b, c.url, room.avoip, c.name); });
+      cr.appendChild(b);
+    });
+    av.appendChild(cr);
+  }
+  $c.appendChild(av);
+
+  av.querySelectorAll('.cell img').forEach(function (img, i) {
+    cells.push({ img: img, next: Date.now() + i * 120 });
+  });
+  refreshImages();
+  tickTimer = setInterval(refreshImages, 250);
+}
+
+function refreshImages() {
+  const now = Date.now();
+  cells.forEach(function (c) {
+    if (now < c.next) return;
+    const isErr = c.img.classList.contains('err');
+    c.next = now + (isErr ? 1500 : REFRESH_MS) + Math.random() * 200;
+    c.img.parentElement.classList.remove('err');
+    c.img.src = c.img.dataset.src + '?t=' + now;
+  });
+}
+
+renderRoom();
+
+// ---- remote-access login (localhost is free, remote = Super Admin only) ----
+(function () {
+  const host = location.hostname;
+  const local = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+  if (local) return;
+  const gate = document.getElementById('gate');
+  const userEl = document.getElementById('gateUser');
+  const pw = document.getElementById('gatePw');
+  const err = document.getElementById('gateErr');
+  const gateBtn = document.getElementById('gateBtn');
+  const gateTitle = document.getElementById('gateTitle');
+  const newPw1 = document.getElementById('gateNewPw');
+  const newPw2 = document.getElementById('gateNewPw2');
+  const chgLink = document.getElementById('gateChgLink');
+  let chgMode = false;
+  let forcedChange = false;
+  const SESSION_KEY = 'shekmunSession';
+  const REMEMBER_KEY = 'shekmunRememberUser';
+
+  function getSession() { try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)); } catch (e) { return null; } }
+  function setSession(u) { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ name: u.name, group: u.group, at: Date.now() })); }
+  function clearSession() { sessionStorage.removeItem(SESSION_KEY); }
+
+  // Only a Super Admin session may view the Classrooms page remotely
+  const session = getSession();
+  if (session && session.group === 'super') return;
+  if (session) clearSession();   // non-super session cannot open Classrooms
+
+  gate.style.display = 'flex';
+  userEl.value = localStorage.getItem(REMEMBER_KEY) || '';
+  userEl.focus();
+
+  async function tryLogin() {
+    const name = userEl.value.trim();
+    const pass = pw.value;
+    if (!name || !pass) { err.textContent = 'Enter login name and password'; return; }
+    let users;
+    try {
+      const r = await fetch('users.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      users = await r.json();
+    } catch (e) { err.textContent = 'Cannot reach user database'; return; }
+    const user = users.find(u => u.name === name && u.password === pass);
+    if (!user) { err.textContent = 'Wrong login name or password'; pw.value = ''; pw.focus(); return; }
+    localStorage.setItem(REMEMBER_KEY, name);          // remember name only - never the password
+    if (user.group !== 'super') {
+      err.textContent = 'Classrooms is restricted to the Super Admin group';
+      pw.value = '';
+      pw.focus();
+      return;
+    }
+    if (user.mustChangePw) {                          // force default-password change
+      forcedChange = true;
+      setMode(true);
+      err.textContent = 'You must change your default password before continuing';
+      newPw1.focus();
+      return;
+    }
+    setSession(user);
+    location.reload();                                // reload so the Classrooms tab becomes visible
+  }
+
+  function setMode(change) {
+    chgMode = change;
+    newPw1.style.display = change ? '' : 'none';
+    newPw2.style.display = change ? '' : 'none';
+    gateBtn.textContent = change ? 'Update password' : 'Sign in';
+    chgLink.textContent = change ? 'Back to sign in' : 'Change password';
+    gateTitle.textContent = change ? 'Change your password' : 'Restricted - please sign in';
+    err.textContent = '';
+    if (change) { newPw1.focus(); } else { userEl.focus(); }
+  }
+
+  async function changePassword() {
+    const name = userEl.value.trim();
+    const cur = pw.value;
+    const n1 = newPw1.value;
+    const n2 = newPw2.value;
+    if (!name || !cur) { err.textContent = 'Enter login name and current password'; return; }
+    if (n1.length < 6) { err.textContent = 'New password must be at least 6 characters'; return; }
+    if (n1 === 'P@ssw0rd') { err.textContent = 'Please choose a password different from the default'; return; }
+    if (n1 !== n2) { err.textContent = 'New passwords do not match'; return; }
+    let users;
+    try {
+      const r = await fetch('users.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      users = await r.json();
+    } catch (e) { err.textContent = 'Cannot reach user database'; return; }
+    const user = users.find(u => u.name === name && u.password === cur);
+    if (!user) { err.textContent = 'Wrong login name or password'; pw.value = ''; pw.focus(); return; }
+    user.password = n1;
+    user.mustChangePw = (n1 === 'P@ssw0rd');
+    try {
+      const r = await fetch('users.json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify(users)
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+    } catch (e) { err.textContent = 'Save failed - ' + e.message; return; }
+    if (forcedChange) {
+      forcedChange = false;
+      setSession(user);
+      location.reload();
+      return;
+    }
+    err.textContent = 'Password updated - please sign in with your new password';
+    pw.value = '';
+    newPw1.value = '';
+    newPw2.value = '';
+    setMode(false);
+  }
+
+  document.getElementById('gateBtn').addEventListener('click', function () {
+    if (chgMode) { changePassword(); } else { tryLogin(); }
+  });
+  chgLink.addEventListener('click', function (e) {
+    e.preventDefault();
+    setMode(!chgMode);
+  });
+  document.getElementById('gateBack').addEventListener('click', function () {
+    if (history.length > 1) history.back();
+    else window.location.href = 'dashboard_shekmun.html';
+  });
+  userEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { if (chgMode) { changePassword(); } else { tryLogin(); } } });
+  pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') { if (chgMode) { changePassword(); } else { tryLogin(); } } });
+  newPw2.addEventListener('keydown', function (e) { if (e.key === 'Enter') changePassword(); });
+})();
+</script>
+<script>
+// remote mode: Classrooms tab follows the PTZ rule (localhost or Super Admin)
+(function () {
+  const host = location.hostname;
+  const local = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+  let isSuper = false;
+  try { const s = JSON.parse(sessionStorage.getItem('shekmunSession') || 'null'); isSuper = !!(s && s.group === 'super'); } catch (e) {}
+  const crs = document.querySelector('a[href="classrooms.html"]');
+  if (crs) crs.style.display = (local || isSuper) ? '' : 'none';
+})();
+</script>
+</body>
+</html>

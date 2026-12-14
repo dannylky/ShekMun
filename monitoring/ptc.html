@@ -61,6 +61,7 @@
   <a href="dashboard.html">Dashboard</a>
   <a href="ptc.html" class="active" style="display:none">PTZ</a>
   <a href="avoip.html">AVoIP</a>
+  <a href="classrooms.html" style="display:none">Classrooms</a>
   <a href="ops-guide.html">Operation Guide</a>
   <a href="case-followup.html">Case Follow Up</a>
   <a href="spare-equipment.html">Spare equipment</a>
@@ -70,7 +71,7 @@
 <a href="user-admin.html" style="display:none">User admin</a>
 </nav>
 <iframe id="ptc" src="dashboard_PTZ.html" title="PTZ main page"></iframe>
-<div class="footer" style="color:var(--muted);font-size:12px;margin-top:12px;">v1.9.29</div>
+<div class="footer" style="color:var(--muted);font-size:12px;margin-top:12px;">v1.9.30</div>
 
 <div class="gate" id="gate">
   <div class="card">
@@ -228,6 +229,8 @@
   try { const s = JSON.parse(sessionStorage.getItem('shekmunSession') || 'null'); isSuper = !!(s && s.group === 'super'); } catch (e) {}
   const ptz = document.querySelector('a[href="ptc.html"]');
   if (ptz) ptz.style.display = (local || isSuper) ? '' : 'none';
+  const crs = document.querySelector('a[href="classrooms.html"]');
+  if (crs) crs.style.display = (local || isSuper) ? '' : 'none';
   if (local) {
     const ua = document.querySelector('a[href="user-admin.html"]');
     if (ua) ua.style.display = '';
