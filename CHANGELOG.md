@@ -2,6 +2,11 @@
 
 All notable changes to the Shek Mun monitoring system. Newest first.
 
+## [1.9.32] - 2026-12-14
+- Classrooms page: PTZ and AVoIP sections now sit side by side
+  (stacking again below 1100px width); AVoIP snapshot cells share
+  each row equally so all Output tiles stay on one line.
+
 ## [1.9.31] - 2026-12-14
 - Local dashboard port moved 8080 -> 8090: Tailscale Serve now owns
   host port 8080 (tailnet :8080 -> 127.0.0.1:8090) and http.sys cannot

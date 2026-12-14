@@ -47,7 +47,11 @@
   }
   .room-btn:hover { filter: brightness(1.2); }
   .room-btn.active { background: var(--accent); color: #11111b; }
-  .content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .content {
+    flex: 1; min-width: 0; display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px; align-items: start;
+  }
 
   .panel {
     background: var(--panel); border-radius: 8px; padding: 12px 14px;
@@ -76,7 +80,7 @@
   .cell {
     position: relative; border-radius: 6px; overflow: hidden;
     background: var(--panel2); aspect-ratio: 16/9;
-    flex: 1 1 160px; max-width: 240px;
+    flex: 1 1 0; min-width: 0; max-width: 280px;
     display: flex; align-items: center; justify-content: center;
   }
   .cell img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -104,6 +108,9 @@
   .ctrl-btn.ok { background: #2a3d2a; border-color: var(--ok); color: var(--ok); }
   .ctrl-btn.err { background: #3a1d24; border-color: var(--fail); color: var(--fail); }
   .ctrl-btn:disabled { cursor: default; opacity: 0.8; }
+  @media (max-width: 1100px) {
+    .content { grid-template-columns: 1fr; }
+  }
   @media (max-width: 800px) {
     .shell { flex-direction: column; }
     .side { width: 100%; flex: 0 0 auto; flex-direction: row; flex-wrap: wrap; position: static; }
@@ -152,7 +159,7 @@
 <a href="user-admin.html" style="display:none">User admin</a>
 </nav>
 <h1>Shek Mun Classrooms</h1>
-<div id="meta">Select a room on the left: PTZ live screen + controls, AVoIP snapshots + controls. PTZ refresh ~1s, AVoIP refresh 5s. v1.9.31</div>
+<div id="meta">Select a room on the left: PTZ live screen + controls, AVoIP snapshots + controls. PTZ refresh ~1s, AVoIP refresh 5s. v1.9.32</div>
 
 <div class="shell">
   <aside class="side" id="roomMenu"><div class="label">Rooms</div></aside>
