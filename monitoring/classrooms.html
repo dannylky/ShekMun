@@ -150,7 +150,7 @@
   <a href="dashboard.html">Dashboard</a>
   <a href="ptc.html" style="display:none">PTZ</a>
   <a href="avoip.html">AVoIP</a>
-  <a href="classrooms.html" class="active" style="display:none">Classrooms</a>
+  <a href="classrooms.html" class="active">Classrooms</a>
   <a href="ops-guide.html">Operation Guide</a>
   <a href="case-followup.html">Case Follow Up</a>
   <a href="spare-equipment.html">Spare equipment</a>
@@ -160,7 +160,7 @@
 <a href="user-admin.html" style="display:none">User admin</a>
 </nav>
 <h1>Shek Mun Classrooms</h1>
-<div id="meta">Select a room on the left: PTZ live screen + controls, AVoIP snapshots + controls. PTZ refresh ~1s, AVoIP refresh 5s. v1.9.33</div>
+<div id="meta">Select a room on the left: PTZ live screen + controls, AVoIP snapshots + controls. PTZ refresh ~1s, AVoIP refresh 5s. v1.9.34</div>
 
 <div class="shell">
   <aside class="side" id="roomMenu"><div class="label">Rooms</div></aside>
@@ -176,7 +176,7 @@
     <input type="password" id="gateNewPw2" placeholder="Confirm new password" autocomplete="new-password" style="display:none">
     <div><button id="gateBtn">Sign in</button> <button id="gateBack" style="background:var(--panel2);color:var(--text);">Back</button></div>
     <div class="err" id="gateErr"></div>
-    <div class="hint" id="gateHint">Remote access: Super Admin group only</div>
+    <div class="hint" id="gateHint">Remote access: Support, Admin and Super Admin groups</div>
     <div class="chglink"><a href="#" id="gateChgLink">Change password</a></div>
   </div>
 </div>
@@ -388,6 +388,15 @@ const ROOM_CONTROLS = {
 const REFRESH_MS = 5000;   // AVoIP snapshot refresh
 const PTZ_MS = 1000;       // PTZ live snapshot refresh
 
+// PTZ controls: full set for localhost / Super Admin; Extron only for
+// the Support and Admin groups.
+const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1' ||
+                 location.hostname === '::1' || location.hostname === '[::1]';
+function currentGroup() {
+  try { const s = JSON.parse(sessionStorage.getItem('shekmunSession') || 'null'); return (s && s.group) || ''; } catch (e) { return ''; }
+}
+const PTZ_FULL = IS_LOCAL || currentGroup() === 'super';
+
 let selected = 'SM01';
 let ptzTimer = null;
 let tickTimer = null;
@@ -471,24 +480,27 @@ function renderRoom() {
 
   const ptzControls = document.createElement('div');
   ptzControls.className = 'controls';
-  room.ptz.forEach(function (p) {
-    const a = document.createElement('a');
-    a.className = 'ctrl-link';
-    a.href = p.url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.textContent = p.name;
-    a.title = 'Open PTZ camera UI (' + p.name + ')';
-    ptzControls.appendChild(a);
-    if (p.defUrl) {
-      const b = document.createElement('button');
-      b.className = 'ctrl-btn';
-      b.textContent = room.ptz.length > 1 ? 'Cam default (' + p.name + ')' : 'Cam default';
-      b.addEventListener('click', function () { pressCamDefault(b, p.defUrl); });
-      ptzControls.appendChild(b);
-    }
-  });
+  if (PTZ_FULL) {
+    room.ptz.forEach(function (p) {
+      const a = document.createElement('a');
+      a.className = 'ctrl-link';
+      a.href = p.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = p.name;
+      a.title = 'Open PTZ camera UI (' + p.name + ')';
+      ptzControls.appendChild(a);
+      if (p.defUrl) {
+        const b = document.createElement('button');
+        b.className = 'ctrl-btn';
+        b.textContent = room.ptz.length > 1 ? 'Cam default (' + p.name + ')' : 'Cam default';
+        b.addEventListener('click', function () { pressCamDefault(b, p.defUrl); });
+        ptzControls.appendChild(b);
+      }
+    });
+  }
   room.controlUrls.forEach(function (c) {
+    if (!PTZ_FULL && c.name.indexOf('Extron') === -1) return;   // Support/Admin: Extron only
     const b = document.createElement('button');
     b.className = 'ctrl-btn';
     b.textContent = c.name;
@@ -605,10 +617,10 @@ renderRoom();
   function setSession(u) { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ name: u.name, group: u.group, at: Date.now() })); }
   function clearSession() { sessionStorage.removeItem(SESSION_KEY); }
 
-  // Only a Super Admin session may view the Classrooms page remotely
+  // Any signed-in group may view Classrooms remotely; the PTZ buttons
+  // are limited to Extron for Support/Admin (handled by PTZ_FULL above).
   const session = getSession();
-  if (session && session.group === 'super') return;
-  if (session) clearSession();   // non-super session cannot open Classrooms
+  if (session) return;
 
   gate.style.display = 'flex';
   userEl.value = localStorage.getItem(REMEMBER_KEY) || '';
@@ -627,12 +639,6 @@ renderRoom();
     const user = users.find(u => u.name === name && u.password === pass);
     if (!user) { err.textContent = 'Wrong login name or password'; pw.value = ''; pw.focus(); return; }
     localStorage.setItem(REMEMBER_KEY, name);          // remember name only - never the password
-    if (user.group !== 'super') {
-      err.textContent = 'Classrooms is restricted to the Super Admin group';
-      pw.value = '';
-      pw.focus();
-      return;
-    }
     if (user.mustChangePw) {                          // force default-password change
       forcedChange = true;
       setMode(true);
@@ -718,8 +724,8 @@ renderRoom();
   const local = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
   let isSuper = false;
   try { const s = JSON.parse(sessionStorage.getItem('shekmunSession') || 'null'); isSuper = !!(s && s.group === 'super'); } catch (e) {}
-  const crs = document.querySelector('a[href="classrooms.html"]');
-  if (crs) crs.style.display = (local || isSuper) ? '' : 'none';
+  const ptz = document.querySelector('a[href="ptc.html"]');
+  if (ptz) ptz.style.display = (local || isSuper) ? '' : 'none';
 })();
 </script>
 </body>

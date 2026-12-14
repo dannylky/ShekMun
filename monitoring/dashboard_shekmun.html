@@ -72,7 +72,7 @@
   <a href="dashboard.html">Dashboard</a>
 <a href="ptc.html" style="display:none">PTZ</a>
   <a href="avoip.html">AVoIP</a>
-  <a href="classrooms.html" style="display:none">Classrooms</a>
+  <a href="classrooms.html">Classrooms</a>
   <a href="ops-guide.html">Operation Guide</a>
   <a href="case-followup.html">Case Follow Up</a>
   <a href="spare-equipment.html">Spare equipment</a>
@@ -93,7 +93,7 @@
   <div class="panel" id="hotPanel"><h2>Hot KDS units (&ge;45&deg;C)</h2><ul id="hotList"><li>Loading...</li></ul></div>
   <div class="panel" id="failPanel"><h2>Latest failures</h2><ul id="failList"><li>Loading...</li></ul></div>
 </div>
-<div class="footer">v1.9.33 &middot; Auto-refresh every 10 seconds &middot; serve with: powershell -File serve-dashboard.ps1</div>
+<div class="footer">v1.9.34 &middot; Auto-refresh every 10 seconds &middot; serve with: powershell -File serve-dashboard.ps1</div>
 
 <script src="click-log.js"></script>
 <script src="suspended.js"></script>
@@ -249,8 +249,6 @@ setInterval(load, REFRESH_MS);
   try { const s = JSON.parse(sessionStorage.getItem('shekmunSession') || 'null'); isSuper = !!(s && s.group === 'super'); } catch (e) {}
   const ptz = document.querySelector('a[href="ptc.html"]');
   if (ptz) ptz.style.display = (local || isSuper) ? '' : 'none';
-  const crs = document.querySelector('a[href="classrooms.html"]');
-  if (crs) crs.style.display = (local || isSuper) ? '' : 'none';
   if (local) {
     const ua = document.querySelector('a[href="user-admin.html"]');
     if (ua) ua.style.display = '';

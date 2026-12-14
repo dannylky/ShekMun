@@ -66,7 +66,7 @@
   <a href="dashboard.html">Dashboard</a>
   <a href="ptc.html" style="display:none">PTZ</a>
   <a href="avoip.html">AVoIP</a>
-  <a href="classrooms.html" style="display:none">Classrooms</a>
+  <a href="classrooms.html">Classrooms</a>
   <a href="ops-guide.html">Operation Guide</a>
   <a href="case-followup.html">Case Follow Up</a>
   <a href="spare-equipment.html">Spare equipment</a>
@@ -96,7 +96,7 @@
 
 <div class="editor" id="editor" contenteditable="true" placeholder="Type your notes here..."></div>
 
-<div class="footer">v1.9.33 &middot; Autosaves a few seconds after you stop typing &middot; Supports rich text (bold, italic, lists)</div>
+<div class="footer">v1.9.34 &middot; Autosaves a few seconds after you stop typing &middot; Supports rich text (bold, italic, lists)</div>
 
 <script src="click-log.js"></script>
 <script>
@@ -190,8 +190,6 @@ load('enh');
   try { const s = JSON.parse(sessionStorage.getItem('shekmunSession') || 'null'); isSuper = !!(s && s.group === 'super'); } catch (e) {}
   const ptz = document.querySelector('a[href="ptc.html"]');
   if (ptz) ptz.style.display = (local || isSuper) ? '' : 'none';
-  const crs = document.querySelector('a[href="classrooms.html"]');
-  if (crs) crs.style.display = (local || isSuper) ? '' : 'none';
   if (local) {
     const ua = document.querySelector('a[href="user-admin.html"]');
     if (ua) ua.style.display = '';

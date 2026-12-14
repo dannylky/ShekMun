@@ -2,6 +2,12 @@
 
 All notable changes to the Shek Mun monitoring system. Newest first.
 
+## [1.9.34] - 2026-12-14
+- Classrooms page: open to Support/Admin remotely too (localhost still
+  login-free). PTZ controls: full set (Cam links, Cam default, Crtl-1/2,
+  Extron) for localhost and Super Admin; Support and Admin sessions see
+  only the Extron button. Classrooms tab now always visible.
+
 ## [1.9.33] - 2026-12-14
 - Classrooms page: the side-by-side PTZ and AVoIP panels now stretch
   to the same height, with each panel's control buttons anchored to

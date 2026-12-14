@@ -77,7 +77,7 @@
   <a href="dashboard.html">Dashboard</a>
   <a href="ptc.html" style="display:none">PTZ</a>
   <a href="avoip.html">AVoIP</a>
-  <a href="classrooms.html" style="display:none">Classrooms</a>
+  <a href="classrooms.html">Classrooms</a>
   <a href="ops-guide.html">Operation Guide</a>
   <a href="case-followup.html">Case Follow Up</a>
   <a href="spare-equipment.html">Spare equipment</a>
@@ -102,7 +102,7 @@
   <div id="status" style="margin-top:10px;">Loading...</div>
 </div>
 
-<div class="footer">v1.9.33 &middot; Log file: monitoring\logs\clicks.log</div>
+<div class="footer">v1.9.34 &middot; Log file: monitoring\logs\clicks.log</div>
 
 <script>
 const $userTabs = document.getElementById('userTabs');
@@ -206,8 +206,6 @@ loadLog();
   try { const s = JSON.parse(sessionStorage.getItem('shekmunSession') || 'null'); isSuper = !!(s && s.group === 'super'); } catch (e) {}
   const ptz = document.querySelector('a[href="ptc.html"]');
   if (ptz) ptz.style.display = (local || isSuper) ? '' : 'none';
-  const crs = document.querySelector('a[href="classrooms.html"]');
-  if (crs) crs.style.display = (local || isSuper) ? '' : 'none';
   if (local) {
     const ua = document.querySelector('a[href="user-admin.html"]');
     if (ua) ua.style.display = '';
