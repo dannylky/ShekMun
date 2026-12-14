@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Serves the monitoring folder on http://localhost:<Port> (default
-    8080) and - when permissions allow - on all network interfaces
+    8090) and - when permissions allow - on all network interfaces
     (http://+:<Port>) so other machines on the LAN can open it. When
     the main port is not 80, the server also listens on port 80 so the
     main page is available as http://localhost/dashboard_shekmun.html.
@@ -27,7 +27,7 @@
 #>
 [CmdletBinding()]
 param(
-    [int]$Port = 8080,
+    [int]$Port = 8090,
     [switch]$SkipPort80
 )
 

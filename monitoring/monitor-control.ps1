@@ -36,7 +36,7 @@ $serverScript = Join-Path $root 'serve-dashboard.ps1'
 $snapshotPath = Join-Path $root 'snapshot.json'
 $tempScript = Join-Path $root 'temp-monitor.py'
 $tempSnapshotPath = Join-Path $root 'temp-snapshot.json'
-$script:version = '1.8.2'
+$script:version = '1.8.3'
 
 # prefer compiled EXEs when present (deployment package), fall back to scripts
 function Get-LaunchTarget {
@@ -71,7 +71,7 @@ $script:tempPid = $null
 $script:tempStopRequested = $false
 $script:lastKnownTempPid = $null
 $script:tempError = $null
-$script:port = 8080
+$script:port = 8090
 $script:lastCamDefaultRun = $null
 $script:logBuffer = [System.Text.StringBuilder]::new()
 

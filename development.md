@@ -15,7 +15,7 @@ System: monitors 287 AV devices across 9 rooms (SM-11-01..08 + Common Rm) over 2
 
 - **monitor.ps1** - ICMP loop, 287 devices from devices.json. Randomized intervals (master 10s +- 50% jitter, min 2s, timeout 3s). Writes logs/status-YYYYMMDD.csv, snapshot.json (debounced 1s), report files at end. Retry-protected I/O (survives file locks), errors -> logs/monitor-error.log.
 - **temp-monitor.py** - Kramer KDS-SW3-EN7 (EN-*) + KDS-DEC7 (TV-DEC-*) + AVoIP-Manager temperatures via Protocol 3000 `#HW-TEMP? 0,0\r` on TCP 5000. 35 units, parallel (16 workers). Response format: `~01@HW-TEMP 0,36C` (not the reference code's 3-field format). Writes logs/temp-*.csv + temp-snapshot.json. Retry-protected (os.replace fails if file open - controller polls every 1.5s).
-- **serve-dashboard.ps1** - HttpListener on 8080 (+port 80 unless -SkipPort80; port 80 released for IIS). Multi-listener loop via GetContextAsync/WaitAny. Serves all pages + snapshot.json.
+- **serve-dashboard.ps1** - HttpListener on 8090 (+port 80 unless -SkipPort80; port 80 released for IIS). Multi-listener loop via GetContextAsync/WaitAny. Serves all pages + snapshot.json.
 - **monitor-control.ps1** - WinForms controller: Monitoring / Temp Monitor / Dashboard groups, auto-starts all on load, kills all on close, 1.5s polling, "Now checking"/"Now measuring" live lines, version in title.
 - **build-deploy.ps1** - builds 4 EXEs (ps2exe x3, PyInstaller x1) and zips ShekMun-Monitor-v1.7.1.zip (34 MB incl. SOP docx). EXEs/dev deploy/ gitignored. creds.json never committed (gitignored; creds.json.example is the template).
 
@@ -64,9 +64,9 @@ System: monitors 287 AV devices across 9 rooms (SM-11-01..08 + Common Rm) over 2
 - KDS manager intermittently 404s snapshot requests (6/20 failed in test) - stagger + self-heal implemented.
 - 11-02-PC-EN7 / Laptop-EN7 MACs return identical dark placeholder (units offline or wrong MAC).
 - PS 5.1 gotchas: $PSScriptRoot empty in ps2exe EXEs; UTF8 BOM breaks ConvertFrom-Json (use utf-8-sig in python); CIM command-line queries can match the query process itself (exclude $PID); native stderr + ErrorActionPreference Stop kills scripts.
-- Dashboard server died several times during builds (build-deploy kills running EXEs) - restart after builds; restart: Start-Process serve-dashboard.exe/ps1 -Port 8080 -SkipPort80.
+- Dashboard server died several times during builds (build-deploy kills running EXEs) - restart after builds; restart: Start-Process serve-dashboard.exe/ps1 -Port 8090 -SkipPort80.
 - 10.107.147.121 (IIS) served a stale Aug-11 copy + 404s snapshot.json - our repo copy now used.
-- Port 80: IIS owns it (503 until IIS serves); urlacl+firewall for 8080 done once (elevated); new ports need same setup.
+- Port 80: IIS owns it (503 until IIS serves); urlacl+firewall for 8090 done once (elevated); new ports need same setup.
 
 ## Backups
 - C:\Work\Projects\ShekMun-Backup-20260817-085026 (pre-build)

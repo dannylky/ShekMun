@@ -2,6 +2,13 @@
 
 All notable changes to the Shek Mun monitoring system. Newest first.
 
+## [1.9.31] - 2026-12-14
+- Local dashboard port moved 8080 -> 8090: Tailscale Serve now owns
+  host port 8080 (tailnet :8080 -> 127.0.0.1:8090) and http.sys cannot
+  share it. Server default and controller port default updated (controller
+  v1.8.3), URL ACL + firewall added for 8090, docs updated. Remote access
+  URL is unchanged (http://<tailnet>:8080/...).
+
 ## [1.9.30] - 2026-12-14
 - New Classrooms tab: left room menu (SM01-SM08); the selected room
   shows a PTZ live screen with full controls (Cam1/Cam2 UI links,

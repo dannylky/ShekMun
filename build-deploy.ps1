@@ -91,8 +91,8 @@ REM ============================================================
 REM  Shek Mun Monitor - one-time setup. Run as Administrator.
 REM ============================================================
 title Shek Mun Monitor - Setup
-netsh http add urlacl url=http://+:8080/ user=%USERDOMAIN%\%USERNAME%
-netsh advfirewall firewall add rule name="ShekMun dashboard 8080" dir=in action=allow protocol=TCP localport=8080
+netsh http add urlacl url=http://+:8090/ user=%USERDOMAIN%\%USERNAME%
+netsh advfirewall firewall add rule name="ShekMun dashboard 8090" dir=in action=allow protocol=TCP localport=8090
 
 REM desktop shortcut
 powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\Shek Mun Monitor Control.lnk'); $s.TargetPath='%~dp0Start Monitor Control.bat'; $s.WorkingDirectory='%~dp0'; $s.Save()"
@@ -117,7 +117,7 @@ SETUP (one time, 2 minutes)
      are kept out of the package on purpose; creds.json.example shows
      the format).
   3. Right-click setup-once.bat -> Run as administrator (adds the
-     port-8080 URL ACL, firewall rule, and a desktop shortcut).
+     port-8090 URL ACL, firewall rule, and a desktop shortcut).
   4. Make sure the PC can reach the AV network (172.18.2.x / 172.18.22.x).
 
 RUNNING
@@ -125,19 +125,19 @@ RUNNING
   The controller auto-starts:
     - device monitor     (monitor.exe)
     - temp monitor       (temp-monitor.exe, incl. Audio-DEC temps)
-    - dashboard server   (serve-dashboard.exe, port 8080)
-  and opens the main page http://localhost:8080/dashboard_shekmun.html
+    - dashboard server   (serve-dashboard.exe, port 8090)
+  and opens the main page http://localhost:8090/dashboard_shekmun.html
   in the browser.
 
   Closing the controller window stops all three background processes.
 
 URLS
-  Main page:     http://localhost:8080/dashboard_shekmun.html
-  Device list:   http://localhost:8080/dashboard.html
-  PTZ grid:      http://localhost:8080/ptc.html
-  AVoIP view:    http://localhost:8080/avoip.html
-  Passwords:     http://localhost:8080/creds.html
-  LAN access:    http://<this-pc-ip>:8080/... (after setup-once.bat)
+  Main page:     http://localhost:8090/dashboard_shekmun.html
+  Device list:   http://localhost:8090/dashboard.html
+  PTZ grid:      http://localhost:8090/ptc.html
+  AVoIP view:    http://localhost:8090/avoip.html
+  Passwords:     http://localhost:8090/creds.html
+  LAN access:    http://<this-pc-ip>:8090/... (after setup-once.bat)
 
   On localhost the PTZ / AVoIP / Passwords pages need NO password.
   Accessed remotely (IP/DNS), PTZ and AVoIP ask for password
@@ -152,7 +152,7 @@ DATA & LOGS
 TROUBLESHOOTING
   - Controller shows ERROR: check monitoring\logs\monitor-error.log
     and temp-monitor-error.log.
-  - Port 8080 conflict: stop whatever owns it, or change the port in
+  - Port 8090 conflict: stop whatever owns it, or change the port in
     the controller (Port box) - then rerun setup-once.bat for that
     port.
   - Dashboard unreachable: firewall/URL ACL - rerun setup-once.bat.

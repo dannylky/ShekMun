@@ -20,7 +20,7 @@ ShekMun-Monitor-v1.8.3\
 `-- monitoring\
     |-- monitor.exe             <- 287-device ping monitor
     |-- temp-monitor.exe        <- Kramer KDS temperatures (44 units)
-    |-- serve-dashboard.exe     <- web server (port 8080)
+    |-- serve-dashboard.exe     <- web server (port 8090)
     |-- monitor-control.exe     <- desktop controller (starts/stops all)
     |-- dashboard_shekmun.html  <- Main overview page
     |-- dashboard.html          <- full device list
@@ -57,9 +57,9 @@ ShekMun-Monitor-v1.8.3\
 
 3. **Run setup-once.bat as Administrator** - right-click
    `setup-once.bat` -> "Run as administrator". It:
-   - grants the port-8080 URL reservation to your user
+   - grants the port-8090 URL reservation to your user
      (`netsh http add urlacl`)
-   - opens the firewall for TCP 8080
+   - opens the firewall for TCP 8090
    - creates a "Shek Mun Monitor Control" shortcut on the desktop
 
 4. **Verify network reachability** (optional but recommended):
@@ -73,9 +73,9 @@ ShekMun-Monitor-v1.8.3\
    - **device monitor** - pings all 287 devices continuously
    - **temp monitor** - queries 44 Kramer KDS units (incl. AVoIP
      manager and Audio-DEC decoders) every ~10s
-   - **dashboard server** - serves the web pages on port 8080
+   - **dashboard server** - serves the web pages on port 8090
 
-2. Your browser opens `http://localhost:8080/dashboard_shekmun.html`.
+2. Your browser opens `http://localhost:8090/dashboard_shekmun.html`.
 
 3. The Main page shows: total devices (276 shown / 287 monitored, 11
    TV-Res excluded), ok/fail counts, OK rate, average/max KDS
@@ -96,9 +96,9 @@ ShekMun-Monitor-v1.8.3\
 | Passwords | `creds.html` | device passwords (copy / show-hide) |
 
 ### Password behaviour
-- **Localhost** (`http://localhost:8080`): PTZ, AVoIP and Passwords
+- **Localhost** (`http://localhost:8090`): PTZ, AVoIP and Passwords
   pages are open with no password.
-- **Remote / LAN** (`http://<ip>:8080`): PTZ and AVoIP ask for the
+- **Remote / LAN** (`http://<ip>:8090`): PTZ and AVoIP ask for the
   password `rcteacher1` (remembered per browser tab). The **Passwords
   tab is hidden** on remote access, and `creds.html` itself always
   requires `rcteacher`. Lock symbols appear on the PTZ/AVoIP tabs.
@@ -113,7 +113,7 @@ ShekMun-Monitor-v1.8.3\
 1. On the monitoring PC find its LAN IP, e.g. `ipconfig` ->
    `10.107.147.64`.
 2. On any other PC on the same network open:
-   `http://10.107.147.64:8080/`
+   `http://10.107.147.64:8090/`
 3. The PTZ / AVoIP pages will prompt for the password (`rcteacher1`);
    the Passwords tab is not shown remotely.
 4. If unreachable, re-run `setup-once.bat` (firewall/URL ACL) and
@@ -146,7 +146,7 @@ Live JSON for the pages:
 
 - **Controller shows ERROR** - check
   `monitoring\logs\monitor-error.log` and `temp-monitor-error.log`.
-- **Port 8080 in use** - change the port in the controller's Port box,
+- **Port 8090 in use** - change the port in the controller's Port box,
   then re-run `setup-once.bat` for that port.
 - **Dashboard unreachable from LAN** - firewall/URL ACL: re-run
   `setup-once.bat`.

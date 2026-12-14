@@ -14,7 +14,7 @@ with randomized timing so devices are never all tested at the same instant.
 - Start / Stop the monitoring run, with live status (**Idle / Running / Error**)
   and the last run time (polled every 1.5 s)
 - Launch Dashboard button - starts the dashboard server on the chosen port
-  (default 8080) and opens the browser; shows server status and port
+  (default 8090) and opens the browser; shows server status and port
 - State survives app restarts: a monitor/server already running is detected
   on load
 - Headless self-test: `.\monitoring\monitor-control.ps1 -Test`
@@ -30,10 +30,10 @@ one-shot and continuous runs).
 .\monitoring\monitor.ps1
 
 # terminal 2 - web dashboard
-.\monitoring\serve-dashboard.ps1          # default port 8080, use -Port to change
+.\monitoring\serve-dashboard.ps1          # default port 8090, use -Port to change
 ```
 
-Open http://localhost:8080/dashboard.html
+Open http://localhost:8090/dashboard.html
 
 - Room blocks arranged 4 per row (by room ID), one row per device
 - Each device shows its connection status dot, RTT and its own latest
